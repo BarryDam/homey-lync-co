@@ -1,9 +1,9 @@
 {
   "pair": {
-    "instructions": "Sign in to Lynk & Co using the link below. Complete verification, then copy the full URL from the browser address bar and paste it here. Your password is never entered into or stored by Homey.",
+    "instructions": "Open the login link in a desktop browser and complete sign-in and verification. After the final step, the browser attempts to open an msauth:// link; an error saying it cannot be opened is expected. Your password is never entered into or stored by Homey. Warning: TLS certificate verification is temporarily skipped for the Lynk & Co vehicle API. Use only a trusted network; otherwise tokens could be intercepted.",
     "open_login": "Open Lynk & Co login",
-    "redirect_label": "Authorization URL or code",
-    "redirect_hint": "After verification the browser may say the address cannot be opened. Copy the complete address bar URL, including the code parameter.",
+    "redirect_label": "msauth link or authorization code",
+    "redirect_hint": "Paste the full msauth:// link or only the code after code=. Do not paste the original https://login.lynkco.com/ link. If the msauth link is not visible in the address bar, open browser developer tools (Chrome/Edge on Mac: Cmd+Option+I), select Network, enable Preserve log, and complete the final verification step again. Copy the URL of the msauth:// request.",
     "connect": "Connect account"
   }
 }

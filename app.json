@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -17,6 +17,10 @@
   "brandColor": "#182838",
   "author": {
     "name": "Barry Dam"
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png"
   },
   "permissions": [],
   "drivers": [
@@ -36,10 +40,16 @@
         "lynkco_fuel_level",
         "lynkco_pre_climate_active"
       ],
+      "energy": {
+        "electricCar": true
+      },
+      "images": {
+        "small": "/drivers/lynkco/assets/images/small.png",
+        "large": "/drivers/lynkco/assets/images/large.png"
+      },
       "pair": [
         {
-          "id": "login",
-          "template": "login"
+          "id": "login"
         },
         {
           "id": "list_devices",

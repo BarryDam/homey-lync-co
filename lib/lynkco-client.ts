@@ -20,6 +20,16 @@ const DELEGATED_DRIVER_URL =
   'https://delegated-driver-tls.aion.connectedcar.cloud/delegated-driver/api/delegateddriver/v1/vehicle/';
 
 const APP_USER_AGENT = 'LynkCo/3016 CFNetwork/1492.0.1 Darwin/23.3.0';
+const UNVERIFIED_TLS_HOSTS = new Set([
+  new URL(USER_LIFECYCLE_URL).hostname,
+  new URL(VEHICLE_DATA_URL).hostname,
+  new URL(VEHICLE_CONTROL_URL).hostname,
+  new URL(DELEGATED_DRIVER_URL).hostname,
+]);
+
+export function usesUnverifiedTls(hostname: string): boolean {
+  return UNVERIFIED_TLS_HOSTS.has(hostname);
+}
 
 export interface AuthState {
   accessToken: string;
@@ -84,6 +94,7 @@ function requestJson<T>(
           'user-agent': APP_USER_AGENT,
           ...headers,
         },
+        ...(usesUnverifiedTls(new URL(url).hostname) ? { rejectUnauthorized: false } : {}),
       },
       (response) => {
         const chunks: Buffer[] = [];
@@ -147,7 +158,9 @@ function getCodeFromRedirect(value: string): string {
       const codeMatch = trimmed.match(/[?&#]code=([^&#]+)/);
       if (codeMatch) return decodeURIComponent(codeMatch[1]);
     }
-    throw new LynkCoApiError('No authorization code was found in the pasted redirect URL.');
+    throw new LynkCoApiError(
+      'No authorization code was found. Paste the final msauth:// redirect URL or the code after code=, not the original login URL.',
+    );
   }
 
   return trimmed;

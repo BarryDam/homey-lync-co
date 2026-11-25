@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { getChargingTransition } = require('../.homeybuild/lib/charging-state');
+const { usesUnverifiedTls } = require('../.homeybuild/lib/lynkco-client');
 
 const idle = 'CHARGER_STATE_IDLE';
 const charging = 'CHARGER_STATE_CHARGN';
@@ -40,4 +41,19 @@ test('uses the first observed state as a baseline without firing a trigger', () 
 
 test('does not fire repeatedly while charging state remains unchanged', () => {
   assert.deepEqual(getChargingTransition(charging, charging), { nextState: charging });
+});
+
+test('only skips TLS verification for the affected connected-car hosts', () => {
+  for (const host of [
+    'user-lifecycle-tls.aion.connectedcar.cloud',
+    'vehicle-data-tls.aion.connectedcar.cloud',
+    'remote-vehicle-control-tls.aion.connectedcar.cloud',
+    'delegated-driver-tls.aion.connectedcar.cloud',
+  ]) {
+    assert.equal(usesUnverifiedTls(host), true);
+  }
+
+  assert.equal(usesUnverifiedTls('login.lynkco.com'), false);
+  assert.equal(usesUnverifiedTls('iam-service-prod.westeurope.cloudapp.azure.com'), false);
+  assert.equal(usesUnverifiedTls('attacker.aion.connectedcar.cloud'), false);
 });

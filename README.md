@@ -17,10 +17,24 @@ The first observed charger state is used as a baseline and does not trigger a Fl
 
 ## Pairing
 
-Add a Lynk & Co device in Homey, open the login link, complete the Lynk & Co sign-in and
-verification, then paste the full redirect URL from the browser address bar into the pairing
-form. The app exchanges the one-time authorization code and stores refresh tokens in Homey's
-app settings. It does not collect or store the account password.
+Add a Lynk & Co device in Homey and open the login link in a desktop browser. Complete the
+Lynk & Co sign-in and verification. The final redirect uses the `msauth://` mobile-app scheme,
+so the browser may report that it cannot open the link; this is expected. Paste the full
+`msauth://` URL, or only the value after `code=`, into the pairing form. Do not paste the
+original `https://login.lynkco.com/` login URL.
+
+If the `msauth://` URL is not visible in the address bar, open browser developer tools
+(Chrome/Edge on Mac: `Cmd+Option+I`), select **Network**, enable **Preserve log**, and complete
+the final verification step again. Copy the URL of the `msauth://` request. Do not share this
+URL or authorization code; it is temporary and sensitive. The app exchanges the one-time
+authorization code and stores refresh tokens in Homey's app settings. It does not collect or
+store the account password.
+
+The connected-car API hosts currently present an unverifiable TLS certificate chain. To allow
+pairing and vehicle requests, certificate verification is temporarily disabled only for those
+four fixed API hosts; it remains enabled for the login and token hosts. This permits a
+man-in-the-middle to intercept vehicle API tokens. Use this app only on a trusted network, and
+restore certificate verification once Lynk & Co provides a valid certificate chain.
 
 ## Development
 

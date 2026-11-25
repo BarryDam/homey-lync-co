@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "outDir": ".homeybuild",
+    "rootDir": ".",
+    "types": ["node", "homey"]
+  },
+  "include": ["app.ts", "lib/**/*.ts", "drivers/**/*.ts"]
+}

@@ -1,0 +1,44 @@
+<p data-i18n="pair.instructions"></p>
+<p>
+  <a id="login-link" class="homey-link" target="_blank" rel="noopener noreferrer" style="display: none;"></a>
+</p>
+<label class="homey-form-label" for="redirect-uri" data-i18n="pair.redirect_label"></label>
+<input id="redirect-uri" class="homey-form-input" type="text" autocomplete="off">
+<p class="homey-text-small" data-i18n="pair.redirect_hint"></p>
+<p id="pair-error" class="homey-text-danger" style="display: none;"></p>
+<button id="connect" class="homey-button-primary-full" data-i18n="pair.connect"></button>
+
+<script>
+  const link = document.getElementById('login-link');
+  const errorMessage = document.getElementById('pair-error');
+  const connectButton = document.getElementById('connect');
+
+  Homey.emit('get_auth_url', (error, url) => {
+    if (error) {
+      errorMessage.textContent = String(error);
+      errorMessage.style.display = 'block';
+      return;
+    }
+    link.href = url;
+    link.textContent = Homey.__('pair.open_login');
+    link.style.display = 'inline-block';
+  });
+
+  connectButton.addEventListener('click', () => {
+    errorMessage.style.display = 'none';
+    connectButton.disabled = true;
+    Homey.emit(
+      'connect_account',
+      { redirectUri: document.getElementById('redirect-uri').value },
+      (error, result) => {
+        connectButton.disabled = false;
+        if (error) {
+          errorMessage.textContent = String(error);
+          errorMessage.style.display = 'block';
+          return;
+        }
+        Homey.nextView();
+      },
+    );
+  });
+</script>

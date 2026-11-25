@@ -1,0 +1,212 @@
+{
+  "id": "nl.barrydam.lynkco",
+  "version": "0.1.0",
+  "compatibility": ">=12.4.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": ["local"],
+  "name": {
+    "en": "Lynk & Co",
+    "nl": "Lynk & Co"
+  },
+  "description": {
+    "en": "Connect and monitor your Lynk & Co vehicle.",
+    "nl": "Verbind en monitor je Lynk & Co-auto."
+  },
+  "category": ["tools"],
+  "brandColor": "#182838",
+  "author": {
+    "name": "Barry Dam"
+  },
+  "permissions": [],
+  "drivers": [
+    {
+      "id": "lynkco",
+      "name": {
+        "en": "Lynk & Co",
+        "nl": "Lynk & Co"
+      },
+      "class": "car",
+      "capabilities": [
+        "measure_battery",
+        "measure_temperature",
+        "locked",
+        "lynkco_odometer",
+        "lynkco_electric_range",
+        "lynkco_fuel_level",
+        "lynkco_pre_climate_active"
+      ],
+      "pair": [
+        {
+          "id": "login",
+          "template": "login"
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          },
+          "options": {
+            "singular": false
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ]
+    }
+  ],
+  "flow": {
+    "triggers": [
+      {
+        "id": "charging-started",
+        "title": {
+          "en": "The car starts charging",
+          "nl": "De auto begint met laden"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "charging-completed",
+        "title": {
+          "en": "The car is fully charged",
+          "nl": "De auto is volledig opgeladen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "charging-stopped",
+        "title": {
+          "en": "The car stopped charging before it was full",
+          "nl": "De auto stopte met laden voordat de accu vol was"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "start-climate",
+        "title": {
+          "en": "Start pre-climate",
+          "nl": "Voorverwarming starten"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "stop-climate",
+        "title": {
+          "en": "Stop pre-climate",
+          "nl": "Voorverwarming stoppen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "refresh-vehicle",
+        "title": {
+          "en": "Refresh vehicle data",
+          "nl": "Autogegevens vernieuwen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      }
+    ]
+  },
+  "capabilities": {
+    "lynkco_odometer": {
+      "type": "number",
+      "title": {
+        "en": "Odometer",
+        "nl": "Kilometerstand"
+      },
+      "units": {
+        "en": "km",
+        "nl": "km"
+      },
+      "min": 0,
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "insights": true
+    },
+    "lynkco_electric_range": {
+      "type": "number",
+      "title": {
+        "en": "Electric range",
+        "nl": "Elektrische actieradius"
+      },
+      "units": {
+        "en": "km",
+        "nl": "km"
+      },
+      "min": 0,
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "insights": true
+    },
+    "lynkco_fuel_level": {
+      "type": "number",
+      "title": {
+        "en": "Fuel level",
+        "nl": "Brandstofniveau"
+      },
+      "units": {
+        "en": "L",
+        "nl": "L"
+      },
+      "min": 0,
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "insights": true
+    },
+    "lynkco_pre_climate_active": {
+      "type": "boolean",
+      "title": {
+        "en": "Pre-climate active",
+        "nl": "Voorverwarming actief"
+      },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "insights": true
+    }
+  }
+}

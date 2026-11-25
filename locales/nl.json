@@ -1,0 +1,9 @@
+{
+  "pair": {
+    "instructions": "Meld je via de link hieronder aan bij Lynk & Co. Rond de verificatie af en kopieer daarna de volledige URL uit de adresbalk van je browser naar dit veld. Je wachtwoord wordt niet in Homey ingevoerd of opgeslagen.",
+    "open_login": "Lynk & Co-aanmelding openen",
+    "redirect_label": "Autorisatie-URL of code",
+    "redirect_hint": "Na verificatie kan de browser melden dat het adres niet geopend kan worden. Kopieer de volledige URL uit de adresbalk, inclusief de code-parameter.",
+    "connect": "Account koppelen"
+  }
+}

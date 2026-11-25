@@ -1,0 +1,9 @@
+{
+  "pair": {
+    "instructions": "Sign in to Lynk & Co using the link below. Complete verification, then copy the full URL from the browser address bar and paste it here. Your password is never entered into or stored by Homey.",
+    "open_login": "Open Lynk & Co login",
+    "redirect_label": "Authorization URL or code",
+    "redirect_hint": "After verification the browser may say the address cannot be opened. Copy the complete address bar URL, including the code parameter.",
+    "connect": "Connect account"
+  }
+}

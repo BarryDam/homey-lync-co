@@ -1,10 +1,12 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
-  "platforms": ["local"],
+  "platforms": [
+    "local"
+  ],
   "name": {
     "en": "Lynk & Co",
     "nl": "Lynk & Co"
@@ -13,7 +15,9 @@
     "en": "Connect and monitor your Lynk & Co vehicle.",
     "nl": "Verbind en monitor je Lynk & Co-auto."
   },
-  "category": ["tools"],
+  "category": [
+    "tools"
+  ],
   "brandColor": "#182838",
   "author": {
     "name": "Barry Dam"

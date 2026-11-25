@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -38,8 +38,51 @@
         "lynkco_odometer",
         "lynkco_electric_range",
         "lynkco_fuel_level",
-        "lynkco_pre_climate_active"
+        "lynkco_pre_climate_active",
+        "lynkco_openings_status",
+        "button.lynkco_flash_lights",
+        "button.lynkco_stop_flash_lights",
+        "button.lynkco_honk",
+        "button.lynkco_stop_honk",
+        "button.lynkco_honk_flash"
       ],
+      "capabilitiesOptions": {
+        "button.lynkco_flash_lights": {
+          "title": {
+            "en": "Flash lights",
+            "nl": "Knipperlichten"
+          },
+          "maintenanceAction": true
+        },
+        "button.lynkco_stop_flash_lights": {
+          "title": {
+            "en": "Stop flashing lights",
+            "nl": "Knipperlichten stoppen"
+          },
+          "maintenanceAction": true
+        },
+        "button.lynkco_honk": {
+          "title": {
+            "en": "Sound horn",
+            "nl": "Toeteren"
+          },
+          "maintenanceAction": true
+        },
+        "button.lynkco_stop_honk": {
+          "title": {
+            "en": "Stop horn",
+            "nl": "Toeter stoppen"
+          },
+          "maintenanceAction": true
+        },
+        "button.lynkco_honk_flash": {
+          "title": {
+            "en": "Sound horn and flash lights",
+            "nl": "Toeter en knipperlichten"
+          },
+          "maintenanceAction": true
+        }
+      },
       "energy": {
         "electricCar": true
       },
@@ -155,6 +198,117 @@
             "filter": "driver_id=lynkco"
           }
         ]
+      },
+      {
+        "id": "start-flash-lights",
+        "title": {
+          "en": "Start flashing lights",
+          "nl": "Knipperlichten starten"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "stop-flash-lights",
+        "title": {
+          "en": "Stop flashing lights",
+          "nl": "Knipperlichten stoppen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "start-honk",
+        "title": {
+          "en": "Sound the horn",
+          "nl": "Toeteren"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "stop-honk",
+        "title": {
+          "en": "Stop the horn",
+          "nl": "Toeter stoppen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "start-honk-flash",
+        "title": {
+          "en": "Sound the horn and flash the lights",
+          "nl": "Toeteren en knipperlichten"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
+      },
+      {
+        "id": "get-openings-status",
+        "title": {
+          "en": "Get doors and windows that are not closed",
+          "nl": "Toon niet-gesloten onderdelen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "not_closed_items",
+            "type": "string",
+            "title": {
+              "en": "Not-closed items",
+              "nl": "Niet-gesloten onderdelen"
+            },
+            "example": "Driver door, sunroof"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "openings-not-closed",
+        "title": {
+          "en": "The doors and windows are not all closed",
+          "nl": "Deuren en ramen zijn niet allemaal gesloten"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=lynkco"
+          }
+        ]
       }
     ]
   },
@@ -217,6 +371,16 @@
       "getable": true,
       "setable": false,
       "insights": true
+    },
+    "lynkco_openings_status": {
+      "type": "string",
+      "title": {
+        "en": "Doors, windows and openings",
+        "nl": "Deuren, ramen en kleppen"
+      },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false
     }
   }
 }

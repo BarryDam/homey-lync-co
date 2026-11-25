@@ -71,6 +71,9 @@ interface DeviceLoginResponse {
   cccToken?: string;
 }
 
+type HonkFlashCommand = 'START' | 'STOP';
+type HonkFlashControl = 'FLASH' | 'HONK' | 'HONK_FLASH';
+
 export class LynkCoApiError extends Error {
   constructor(message: string, readonly statusCode?: number) {
     super(message);
@@ -295,6 +298,40 @@ export default class LynkCoClient {
       'POST',
       body,
       await this.getVehicleUserId(vin),
+    );
+  }
+
+  async startFlashLights(vin: string): Promise<void> {
+    await this.setHonkFlash(vin, 'START', 'FLASH');
+  }
+
+  async stopFlashLights(vin: string): Promise<void> {
+    await this.setHonkFlash(vin, 'STOP', 'FLASH');
+  }
+
+  async startHonk(vin: string): Promise<void> {
+    await this.setHonkFlash(vin, 'START', 'HONK');
+  }
+
+  async stopHonk(vin: string): Promise<void> {
+    await this.setHonkFlash(vin, 'STOP', 'HONK');
+  }
+
+  async startHonkFlash(vin: string): Promise<void> {
+    await this.setHonkFlash(vin, 'START', 'HONK_FLASH');
+  }
+
+  private async setHonkFlash(
+    vin: string,
+    command: HonkFlashCommand,
+    control: HonkFlashControl,
+  ): Promise<void> {
+    const userId = await this.getVehicleUserId(vin);
+    await this.authorizedRequest<void>(
+      `${VEHICLE_CONTROL_URL}${encodeURIComponent(vin)}/remotecontrol/honkflash`,
+      'POST',
+      { command, control },
+      userId,
     );
   }
 

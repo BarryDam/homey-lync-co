@@ -2,10 +2,19 @@ import Homey from 'homey';
 import LynkCoApp = require('../../app');
 import { VehicleData } from '../../lib/lynkco-client';
 import { getChargingTransition } from '../../lib/charging-state';
+import { getOpeningsStatus, type OpeningsStatus } from '../../lib/openings-state';
 
 type JsonRecord = Record<string, unknown>;
 
 const CHARGING_STATE_STORE_KEY = 'lynkco_charger_state';
+const NEW_DEVICE_CAPABILITIES = [
+  'lynkco_openings_status',
+  'button.lynkco_flash_lights',
+  'button.lynkco_stop_flash_lights',
+  'button.lynkco_honk',
+  'button.lynkco_stop_honk',
+  'button.lynkco_honk_flash',
+];
 
 function getPath(source: JsonRecord, path: string): unknown {
   let value: unknown = source;
@@ -37,11 +46,30 @@ function booleanValue(value: unknown): boolean | undefined {
 class LynkCoDevice extends Homey.Device {
   private pollInterval?: NodeJS.Timeout;
   private refreshInProgress?: Promise<void>;
+  private lastVehicleUpdateAt?: number;
+  private openingsStatus?: OpeningsStatus;
 
   async onInit() {
+    for (const capability of NEW_DEVICE_CAPABILITIES) {
+      if (!this.hasCapability(capability)) await this.addCapability(capability);
+    }
+
     this.registerCapabilityListener('locked', async (locked: boolean) => {
       await this.getApp().setLocked(this.getData().vin, locked);
     });
+
+    const remoteControlButtons: Array<[string, () => Promise<void>]> = [
+      ['button.lynkco_flash_lights', () => this.startFlashLights()],
+      ['button.lynkco_stop_flash_lights', () => this.stopFlashLights()],
+      ['button.lynkco_honk', () => this.startHonk()],
+      ['button.lynkco_stop_honk', () => this.stopHonk()],
+      ['button.lynkco_honk_flash', () => this.startHonkFlash()],
+    ];
+    for (const [capability, action] of remoteControlButtons) {
+      this.registerCapabilityListener(capability, async () => {
+        await action();
+      });
+    }
 
     await this.refreshVehicle().catch((error: Error) => {
       this.error('Initial vehicle update failed:', error);
@@ -72,9 +100,15 @@ class LynkCoDevice extends Homey.Device {
     }
   }
 
+  async refreshVehicleIfStale(): Promise<void> {
+    if (this.lastVehicleUpdateAt && Date.now() - this.lastVehicleUpdateAt < 30_000) return;
+    await this.refreshVehicle();
+  }
+
   private async updateVehicle(): Promise<void> {
     const data = await this.getApp().getVehicleData(this.getData().vin);
     await this.updateCapabilities(data);
+    this.lastVehicleUpdateAt = Date.now();
     this.setAvailable();
   }
 
@@ -84,6 +118,37 @@ class LynkCoDevice extends Homey.Device {
 
   async stopClimate(): Promise<void> {
     await this.getApp().setClimate(this.getData().vin, false);
+  }
+
+  async startFlashLights(): Promise<void> {
+    await this.getApp().startFlashLights(this.getData().vin);
+  }
+
+  async stopFlashLights(): Promise<void> {
+    await this.getApp().stopFlashLights(this.getData().vin);
+  }
+
+  async startHonk(): Promise<void> {
+    await this.getApp().startHonk(this.getData().vin);
+  }
+
+  async stopHonk(): Promise<void> {
+    await this.getApp().stopHonk(this.getData().vin);
+  }
+
+  async startHonkFlash(): Promise<void> {
+    await this.getApp().startHonkFlash(this.getData().vin);
+  }
+
+  areOpeningsNotClosed(): boolean {
+    return this.openingsStatus !== undefined && this.openingsStatus.state !== 'closed';
+  }
+
+  getNotClosedOpenings(): string {
+    if (this.openingsStatus) return this.openingsStatus.notClosedItems;
+    return this.homey.i18n.getLanguage().toLowerCase().startsWith('nl')
+      ? 'Openingsstatus niet beschikbaar'
+      : 'Opening status unavailable';
   }
 
   private getApp(): LynkCoApp {
@@ -106,6 +171,9 @@ class LynkCoDevice extends Homey.Device {
         await this.setCapabilityValue(capability, value);
       }
     }
+
+    this.openingsStatus = getOpeningsStatus(shadow, this.homey.i18n.getLanguage());
+    await this.setCapabilityValue('lynkco_openings_status', this.openingsStatus.summary);
 
     await this.updateChargingState(
       getPath(shadow, 'evs.chargerStatusData.chargerState'),

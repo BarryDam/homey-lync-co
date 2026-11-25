@@ -42,6 +42,36 @@ class LynkCoApp extends Homey.App {
         return true;
       },
     );
+
+    const remoteControlActions: Array<[string, (device: LynkCoDevice) => Promise<void>]> = [
+      ['start-flash-lights', (device) => device.startFlashLights()],
+      ['stop-flash-lights', (device) => device.stopFlashLights()],
+      ['start-honk', (device) => device.startHonk()],
+      ['stop-honk', (device) => device.stopHonk()],
+      ['start-honk-flash', (device) => device.startHonkFlash()],
+    ];
+    for (const [id, action] of remoteControlActions) {
+      this.homey.flow.getActionCard(id).registerRunListener(
+        async ({ device }: { device: LynkCoDevice }) => {
+          await action(device);
+          return true;
+        },
+      );
+    }
+
+    this.homey.flow.getConditionCard('openings-not-closed').registerRunListener(
+      async ({ device }: { device: LynkCoDevice }) => {
+        await device.refreshVehicleIfStale();
+        return device.areOpeningsNotClosed();
+      },
+    );
+
+    this.homey.flow.getActionCard('get-openings-status').registerRunListener(
+      async ({ device }: { device: LynkCoDevice }) => {
+        await device.refreshVehicleIfStale();
+        return { not_closed_items: device.getNotClosedOpenings() };
+      },
+    );
   }
 
   async connectAccount(redirectUri: string, codeVerifier: string) {
@@ -58,6 +88,26 @@ class LynkCoApp extends Homey.App {
 
   async setClimate(vin: string, active: boolean): Promise<void> {
     return this.client.setClimate(vin, active);
+  }
+
+  async startFlashLights(vin: string): Promise<void> {
+    return this.client.startFlashLights(vin);
+  }
+
+  async stopFlashLights(vin: string): Promise<void> {
+    return this.client.stopFlashLights(vin);
+  }
+
+  async startHonk(vin: string): Promise<void> {
+    return this.client.startHonk(vin);
+  }
+
+  async stopHonk(vin: string): Promise<void> {
+    return this.client.stopHonk(vin);
+  }
+
+  async startHonkFlash(vin: string): Promise<void> {
+    return this.client.startHonkFlash(vin);
   }
 
   async triggerChargingStarted(device: LynkCoDevice): Promise<void> {

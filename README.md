@@ -2,8 +2,8 @@
 
 This Homey SDK 3 app connects a Lynk & Co account and adds each active vehicle as a device.
 It exposes battery charge, electric range, fuel level, odometer, cabin temperature, pre-climate
-status and door lock state. Homey can lock/unlock the vehicle and start or stop pre-climate;
-Flow cards can also refresh vehicle data.
+status, door lock state, and a summary of open doors, windows, sunroof, trunk and hood. Homey
+can lock/unlock the vehicle, start or stop pre-climate, and use the horn and lights.
 
 ## Charging Flow cards
 
@@ -14,6 +14,16 @@ Flow cards can also refresh vehicle data.
 
 Charging is checked every five minutes, so triggers can be delayed by up to one polling interval.
 The first observed charger state is used as a baseline and does not trigger a Flow.
+
+## Remote controls and openings
+
+The device maintenance actions and Flow actions can start/stop flashing lights or the horn, and
+can start the combined horn-and-flash command. The device status reports which openings are open.
+Unknown values are shown separately and are never treated as closed.
+
+The **Deuren en ramen zijn niet allemaal gesloten** Flow condition returns true when an opening
+is reported open or its status is unknown. The **Toon niet-gesloten onderdelen** Advanced Flow
+action provides a `Niet-gesloten onderdelen` text token listing open and unknown parts.
 
 ## Pairing
 

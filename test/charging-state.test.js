@@ -49,6 +49,7 @@ test('only skips TLS verification for the affected connected-car hosts', () => {
     'vehicle-data-tls.aion.connectedcar.cloud',
     'remote-vehicle-control-tls.aion.connectedcar.cloud',
     'delegated-driver-tls.aion.connectedcar.cloud',
+    'geospatial-locator-tls.aion.connectedcar.cloud',
   ]) {
     assert.equal(usesUnverifiedTls(host), true);
   }

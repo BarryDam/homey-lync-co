@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { request } from 'node:https';
+import { formatVehicleAddress } from './vehicle-location';
 
 const LOGIN_BASE_URL = 'https://login.lynkco.com/lynkcoprod.onmicrosoft.com/b2c_1a_signin_mfa/';
 const TOKEN_URL = `${LOGIN_BASE_URL}oauth2/v2.0/token`;
@@ -18,6 +19,8 @@ const VEHICLE_CONTROL_URL =
   'https://remote-vehicle-control-tls.aion.connectedcar.cloud/api/v1/rvc/vehicles/';
 const DELEGATED_DRIVER_URL =
   'https://delegated-driver-tls.aion.connectedcar.cloud/delegated-driver/api/delegateddriver/v1/vehicle/';
+const GEOSPATIAL_LOCATION_URL =
+  'https://geospatial-locator-tls.aion.connectedcar.cloud/geospatial-locator/api/geocoding/v1/position';
 
 const APP_USER_AGENT = 'LynkCo/3016 CFNetwork/1492.0.1 Darwin/23.3.0';
 const UNVERIFIED_TLS_HOSTS = new Set([
@@ -25,6 +28,7 @@ const UNVERIFIED_TLS_HOSTS = new Set([
   new URL(VEHICLE_DATA_URL).hostname,
   new URL(VEHICLE_CONTROL_URL).hostname,
   new URL(DELEGATED_DRIVER_URL).hostname,
+  new URL(GEOSPATIAL_LOCATION_URL).hostname,
 ]);
 
 export function usesUnverifiedTls(hostname: string): boolean {
@@ -252,6 +256,14 @@ export default class LynkCoClient {
       this.authorizedRequest<Record<string, unknown>>(`${VEHICLE_DATA_URL}${encodeURIComponent(vin)}/data/shadow`),
     ]);
     return { record, shadow };
+  }
+
+  async getVehicleAddress(latitude: number, longitude: number): Promise<string | undefined> {
+    const url = new URL(GEOSPATIAL_LOCATION_URL);
+    url.searchParams.set('latitude', String(latitude));
+    url.searchParams.set('longitude', String(longitude));
+    const response = await this.authorizedRequest<unknown>(url.toString());
+    return formatVehicleAddress(response);
   }
 
   async setLocked(vin: string, locked: boolean): Promise<void> {

@@ -1,6 +1,6 @@
 {
   "pair": {
-    "instructions": "Open de aanmeldlink in een desktopbrowser en rond het inloggen en de verificatie af. Na de laatste stap probeert de browser een link met msauth:// te openen; een foutmelding hierover is normaal. Je wachtwoord wordt niet in Homey ingevoerd of opgeslagen. Let op: voor de Lynk & Co-voertuig-API wordt TLS-certificaatcontrole tijdelijk overgeslagen. Gebruik alleen een vertrouwd netwerk; tokens kunnen anders worden onderschept.",
+    "instructions": "Open de aanmeldlink in een desktopbrowser en rond het inloggen en de verificatie af. Na de laatste stap probeert de browser een link met msauth:// te openen; een foutmelding hierover is normaal. Je wachtwoord wordt niet in Homey ingevoerd of opgeslagen. Let op: voor de Lynk & Co-voertuig-API en adresopzoeking wordt TLS-certificaatcontrole tijdelijk overgeslagen op vijf vaste API-hosts. Gebruik alleen een vertrouwd netwerk; tokens kunnen anders worden onderschept.",
     "open_login": "Lynk & Co-aanmelding openen",
     "redirect_label": "msauth-link of autorisatiecode",
     "redirect_hint": "Plak de volledige msauth://-link of alleen de code na code=. Plak niet de oorspronkelijke https://login.lynkco.com/-link. Staat de msauth-link niet in de adresbalk? Open in Chrome/Edge op Mac de ontwikkelaarstools met Cmd+Option+I, kies Network, zet Preserve log aan en rond de laatste verificatiestap opnieuw af. Kopieer de URL van de msauth://-request.",

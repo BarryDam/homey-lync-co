@@ -2,8 +2,8 @@
 
 This Homey SDK 3 app connects a Lynk & Co account and adds each active vehicle as a device.
 It exposes battery charge, electric range, fuel level, odometer, cabin temperature, pre-climate
-status, door lock state, and a summary of open doors, windows, sunroof, trunk and hood. Homey
-can lock/unlock the vehicle, start or stop pre-climate, and use the horn and lights.
+status, door lock state, opening status, and vehicle location. Homey can lock/unlock the vehicle,
+start or stop pre-climate, and use the horn and lights.
 
 ## Charging Flow cards
 
@@ -25,6 +25,11 @@ The **Deuren en ramen zijn niet allemaal gesloten** Flow condition returns true 
 is reported open or its status is unknown. The **Toon niet-gesloten onderdelen** Advanced Flow
 action provides a `Niet-gesloten onderdelen` text token listing open and unknown parts.
 
+The device shows the vehicle's reverse-geocoded address, latitude and longitude, plus whether
+coordinates are currently available. Location is read from the vehicle record and refreshed with
+vehicle data; the address lookup is skipped when the rounded coordinates have not changed.
+Coordinates are sent to Lynk & Co's geospatial service to resolve the readable address.
+
 ## Pairing
 
 Add a Lynk & Co device in Homey and open the login link in a desktop browser. Complete the
@@ -41,8 +46,8 @@ authorization code and stores refresh tokens in Homey's app settings. It does no
 store the account password.
 
 The connected-car API hosts currently present an unverifiable TLS certificate chain. To allow
-pairing and vehicle requests, certificate verification is temporarily disabled only for those
-four fixed API hosts; it remains enabled for the login and token hosts. This permits a
+pairing, vehicle requests and address lookup, certificate verification is temporarily disabled
+only for those five fixed API hosts; it remains enabled for the login and token hosts. This permits a
 man-in-the-middle to intercept vehicle API tokens. Use this app only on a trusted network, and
 restore certificate verification once Lynk & Co provides a valid certificate chain.
 

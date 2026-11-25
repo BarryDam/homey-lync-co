@@ -82,6 +82,10 @@ class LynkCoApp extends Homey.App {
     return this.client.getVehicleData(vin);
   }
 
+  async getVehicleAddress(latitude: number, longitude: number): Promise<string | undefined> {
+    return this.client.getVehicleAddress(latitude, longitude);
+  }
+
   async setLocked(vin: string, locked: boolean): Promise<void> {
     return this.client.setLocked(vin, locked);
   }

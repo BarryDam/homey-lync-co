@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -40,6 +40,10 @@
         "lynkco_fuel_level",
         "lynkco_pre_climate_active",
         "lynkco_openings_status",
+        "lynkco_location_available",
+        "lynkco_vehicle_address",
+        "lynkco_latitude",
+        "lynkco_longitude",
         "button.lynkco_flash_lights",
         "button.lynkco_stop_flash_lights",
         "button.lynkco_honk",
@@ -378,6 +382,58 @@
         "en": "Doors, windows and openings",
         "nl": "Deuren, ramen en kleppen"
       },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false
+    },
+    "lynkco_location_available": {
+      "type": "boolean",
+      "title": {
+        "en": "Vehicle location available",
+        "nl": "Voertuiglocatie beschikbaar"
+      },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false
+    },
+    "lynkco_vehicle_address": {
+      "type": "string",
+      "title": {
+        "en": "Vehicle address",
+        "nl": "Adres voertuig"
+      },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false
+    },
+    "lynkco_latitude": {
+      "type": "number",
+      "title": {
+        "en": "Vehicle latitude",
+        "nl": "Breedtegraad voertuig"
+      },
+      "units": {
+        "en": "°",
+        "nl": "°"
+      },
+      "min": -90,
+      "max": 90,
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false
+    },
+    "lynkco_longitude": {
+      "type": "number",
+      "title": {
+        "en": "Vehicle longitude",
+        "nl": "Lengtegraad voertuig"
+      },
+      "units": {
+        "en": "°",
+        "nl": "°"
+      },
+      "min": -180,
+      "max": 180,
       "uiComponent": "sensor",
       "getable": true,
       "setable": false

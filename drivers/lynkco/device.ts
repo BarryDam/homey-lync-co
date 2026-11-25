@@ -9,6 +9,10 @@ type JsonRecord = Record<string, unknown>;
 const CHARGING_STATE_STORE_KEY = 'lynkco_charger_state';
 const NEW_DEVICE_CAPABILITIES = [
   'lynkco_openings_status',
+  'lynkco_location_available',
+  'lynkco_vehicle_address',
+  'lynkco_latitude',
+  'lynkco_longitude',
   'button.lynkco_flash_lights',
   'button.lynkco_stop_flash_lights',
   'button.lynkco_honk',
@@ -34,6 +38,12 @@ function numericValue(value: unknown): number | undefined {
   return undefined;
 }
 
+function coordinateValue(value: unknown, min: number, max: number): number | undefined {
+  const parsed = numericValue(value);
+  if (parsed === undefined || parsed < min || parsed > max) return undefined;
+  return Math.round(parsed * 1_000_000) / 1_000_000;
+}
+
 function booleanValue(value: unknown): boolean | undefined {
   if (typeof value === 'boolean') return value;
   if (typeof value === 'number') return value === 1 ? true : value === 0 ? false : undefined;
@@ -48,6 +58,7 @@ class LynkCoDevice extends Homey.Device {
   private refreshInProgress?: Promise<void>;
   private lastVehicleUpdateAt?: number;
   private openingsStatus?: OpeningsStatus;
+  private lastAddressLookupKey?: string;
 
   async onInit() {
     for (const capability of NEW_DEVICE_CAPABILITIES) {
@@ -164,6 +175,8 @@ class LynkCoDevice extends Homey.Device {
       ['lynkco_electric_range', numericValue(getPath(record, 'electricStatus.distanceToEmptyOnBatteryOnly'))],
       ['lynkco_fuel_level', numericValue(getPath(record, 'fuel.level'))],
       ['lynkco_pre_climate_active', booleanValue(getPath(record, 'climate.preClimateActive'))],
+      ['lynkco_latitude', coordinateValue(getPath(record, 'position.latitude'), -90, 90)],
+      ['lynkco_longitude', coordinateValue(getPath(record, 'position.longitude'), -180, 180)],
     ];
 
     for (const [capability, value] of readings) {
@@ -171,6 +184,8 @@ class LynkCoDevice extends Homey.Device {
         await this.setCapabilityValue(capability, value);
       }
     }
+
+    await this.updateVehicleLocation(record);
 
     this.openingsStatus = getOpeningsStatus(shadow, this.homey.i18n.getLanguage());
     await this.setCapabilityValue('lynkco_openings_status', this.openingsStatus.summary);
@@ -186,6 +201,40 @@ class LynkCoDevice extends Homey.Device {
     } else if (lockStatus === 'DOOR_LOCKS_STATUS_UNLOCKED') {
       await this.setCapabilityValue('locked', false);
     }
+  }
+
+  private async updateVehicleLocation(record: JsonRecord): Promise<void> {
+    const latitude = coordinateValue(getPath(record, 'position.latitude'), -90, 90);
+    const longitude = coordinateValue(getPath(record, 'position.longitude'), -180, 180);
+    const locationAvailable = latitude !== undefined && longitude !== undefined;
+    await this.setCapabilityValue('lynkco_location_available', locationAvailable);
+
+    if (!locationAvailable) {
+      this.lastAddressLookupKey = undefined;
+      await this.setCapabilityValue('lynkco_vehicle_address', this.getLocationUnavailableText());
+      return;
+    }
+
+    const lookupKey = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+    if (lookupKey === this.lastAddressLookupKey) return;
+
+    try {
+      const address = await this.getApp().getVehicleAddress(latitude, longitude);
+      await this.setCapabilityValue(
+        'lynkco_vehicle_address',
+        address ?? this.getLocationUnavailableText(),
+      );
+      this.lastAddressLookupKey = lookupKey;
+    } catch (error) {
+      this.error('Vehicle address lookup failed:', error);
+      await this.setCapabilityValue('lynkco_vehicle_address', this.getLocationUnavailableText());
+    }
+  }
+
+  private getLocationUnavailableText(): string {
+    return this.homey.i18n.getLanguage().toLowerCase().startsWith('nl')
+      ? 'Locatie niet beschikbaar'
+      : 'Location unavailable';
   }
 
   private async updateChargingState(state: unknown, batteryLevel?: number): Promise<void> {

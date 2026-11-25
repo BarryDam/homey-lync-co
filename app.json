@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.5",
+  "version": "0.1.8",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -323,6 +323,7 @@
         "en": "Odometer",
         "nl": "Kilometerstand"
       },
+      "icon": "/assets/capabilities/odometer.svg",
       "units": {
         "en": "km",
         "nl": "km"
@@ -339,6 +340,7 @@
         "en": "Electric range",
         "nl": "Elektrische actieradius"
       },
+      "icon": "/assets/capabilities/electric-range.svg",
       "units": {
         "en": "km",
         "nl": "km"
@@ -355,6 +357,7 @@
         "en": "Fuel level",
         "nl": "Brandstofniveau"
       },
+      "icon": "/assets/capabilities/fuel-level.svg",
       "units": {
         "en": "L",
         "nl": "L"
@@ -371,6 +374,7 @@
         "en": "Pre-climate active",
         "nl": "Voorverwarming actief"
       },
+      "icon": "/assets/capabilities/pre-climate.svg",
       "uiComponent": "sensor",
       "getable": true,
       "setable": false,
@@ -382,6 +386,7 @@
         "en": "Doors, windows and openings",
         "nl": "Deuren, ramen en kleppen"
       },
+      "icon": "/assets/capabilities/openings-status.svg",
       "uiComponent": "sensor",
       "getable": true,
       "setable": false
@@ -392,6 +397,7 @@
         "en": "Vehicle location available",
         "nl": "Voertuiglocatie beschikbaar"
       },
+      "icon": "/assets/capabilities/location-available.svg",
       "uiComponent": "sensor",
       "getable": true,
       "setable": false
@@ -402,6 +408,7 @@
         "en": "Vehicle address",
         "nl": "Adres voertuig"
       },
+      "icon": "/assets/capabilities/vehicle-address.svg",
       "uiComponent": "sensor",
       "getable": true,
       "setable": false
@@ -412,6 +419,7 @@
         "en": "Vehicle latitude",
         "nl": "Breedtegraad voertuig"
       },
+      "icon": "/assets/capabilities/latitude.svg",
       "units": {
         "en": "°",
         "nl": "°"
@@ -428,6 +436,7 @@
         "en": "Vehicle longitude",
         "nl": "Lengtegraad voertuig"
       },
+      "icon": "/assets/capabilities/longitude.svg",
       "units": {
         "en": "°",
         "nl": "°"

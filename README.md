@@ -64,6 +64,7 @@ Use the “Refresh vehicle data” Flow card for an immediate update.
 
 ## Compatibility notice
 
-This app uses the same undocumented Lynk & Co cloud endpoints as the source Home Assistant
-integration. Lynk & Co may change or disable these endpoints without notice. The source project
-also warns that remote engine start may be removed; this Homey app does not expose engine start.
+This app uses the same undocumented Lynk & Co cloud endpoints as the [source Home Assistant
+integration](https://github.com/TobiasLaross/Hass-Lynk-Co). Lynk & Co may change or disable these
+endpoints without notice. The source project also warns that remote engine start may be removed;
+this Homey app does not expose engine start.

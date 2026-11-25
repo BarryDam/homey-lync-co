@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",

@@ -50,6 +50,7 @@
         "lynkco_vehicle_address",
         "lynkco_latitude",
         "lynkco_longitude",
+        "lynkco_start_pre_climate",
         "button.lynkco_flash_lights",
         "button.lynkco_stop_flash_lights",
         "button.lynkco_honk",
@@ -419,6 +420,18 @@
       "getable": true,
       "setable": false,
       "insights": true
+    },
+    "lynkco_start_pre_climate": {
+      "type": "boolean",
+      "title": {
+        "en": "Start pre-climate",
+        "nl": "Voorverwarming starten"
+      },
+      "icon": "/assets/capabilities/pre-climate.svg",
+      "uiComponent": "button",
+      "uiQuickAction": false,
+      "getable": false,
+      "setable": true
     },
     "lynkco_openings_status": {
       "type": "string",

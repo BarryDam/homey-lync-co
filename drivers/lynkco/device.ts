@@ -20,6 +20,7 @@ const NEW_DEVICE_CAPABILITIES = [
   'lynkco_vehicle_address',
   'lynkco_latitude',
   'lynkco_longitude',
+  'lynkco_start_pre_climate',
   'button.lynkco_flash_lights',
   'button.lynkco_stop_flash_lights',
   'button.lynkco_honk',
@@ -78,6 +79,7 @@ class LynkCoDevice extends Homey.Device {
     });
 
     const remoteControlButtons: Array<[string, () => Promise<void>]> = [
+      ['lynkco_start_pre_climate', () => this.startClimate()],
       ['button.lynkco_flash_lights', () => this.startFlashLights()],
       ['button.lynkco_stop_flash_lights', () => this.stopFlashLights()],
       ['button.lynkco_honk', () => this.startHonk()],

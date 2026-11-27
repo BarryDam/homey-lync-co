@@ -18,6 +18,10 @@ The first observed charger state is used as a baseline and does not trigger a Fl
 
 ## Remote controls and openings
 
+Open the Lynk & Co device controls and press **Voorverwarming starten** to start pre-climate
+without a Flow. The button is also added to already paired vehicles when the app is updated.
+To stop pre-climate early, use the existing **Voorverwarming stoppen** Flow action.
+
 The device maintenance actions and Flow actions can start/stop flashing lights or the horn, and
 can start the combined horn-and-flash command. The device status reports which openings are open.
 Unknown values are shown separately and are never treated as closed.

@@ -48,6 +48,7 @@
   },
   "homepage": "https://github.com/BarryDam/homey-lync-co#readme",
   "support": "https://github.com/BarryDam/homey-lync-co/issues",
+  "homeyCommunityTopicId": 162746,
   "source": "https://github.com/BarryDam/homey-lync-co",
   "images": {
     "small": "/assets/images/small.png",

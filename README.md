@@ -6,6 +6,7 @@ odometer, cabin temperature, pre-climate status, door lock state, opening status
 location. Homey can lock/unlock the vehicle, start or stop pre-climate, and use the horn and lights.
 The battery indicator shows “Aan het opladen” next to the percentage only while the vehicle is charging.
 
+Share beta feedback in the [Homey Community topic](https://community.homey.app/t/app-lynk-co-for-homey-beta-testers-wanted/162746).
 For support or to report a bug, use the [GitHub issue tracker](https://github.com/BarryDam/homey-lync-co/issues).
 
 ## Charging Flow cards

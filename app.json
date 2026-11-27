@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -19,8 +19,18 @@
     "tools"
   ],
   "tags": {
-    "en": ["Lynk & Co", "car", "charging", "preheating"],
-    "nl": ["Lynk & Co", "auto", "opladen", "voorverwarming"]
+    "en": [
+      "Lynk & Co",
+      "car",
+      "charging",
+      "preheating"
+    ],
+    "nl": [
+      "Lynk & Co",
+      "auto",
+      "opladen",
+      "voorverwarming"
+    ]
   },
   "brandColor": "#182838",
   "author": {

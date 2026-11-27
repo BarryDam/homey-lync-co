@@ -1,10 +1,40 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { getChargingTransition } = require('../.homeybuild/lib/charging-state');
+const {
+  getBatteryIndicatorUnits,
+  getBatteryStatusText,
+  getChargingStatus,
+  getChargingTransition,
+} = require('../.homeybuild/lib/charging-state');
 const { usesUnverifiedTls } = require('../.homeybuild/lib/lynkco-client');
 
 const idle = 'CHARGER_STATE_IDLE';
 const charging = 'CHARGER_STATE_CHARGN';
+
+test('reports whether the vehicle is charging', () => {
+  assert.equal(getChargingStatus(charging), 'charging');
+  assert.equal(getChargingStatus(idle), 'not-charging');
+  assert.equal(getChargingStatus('CHARGER_STATE_UNSPECIFIED'), 'unknown');
+});
+
+test('adds localized charging text to the battery indicator units only when charging', () => {
+  assert.deepEqual(getBatteryIndicatorUnits(true), {
+    en: '% · Charging',
+    nl: '% · Aan het opladen',
+  });
+  assert.deepEqual(getBatteryIndicatorUnits(false), { en: '%', nl: '%' });
+});
+
+test('shows charging text alongside the battery percentage only while charging', () => {
+  assert.equal(getBatteryStatusText(78, true, 'nl-NL'), '78% · Aan het opladen');
+  assert.equal(getBatteryStatusText(78, false, 'nl-NL'), '78%');
+  assert.equal(getBatteryStatusText(78, true, 'en-US'), '78% · Charging');
+});
+
+test('shows charging text when the battery percentage is unavailable', () => {
+  assert.equal(getBatteryStatusText(undefined, true, 'nl-NL'), 'Aan het opladen');
+  assert.equal(getBatteryStatusText(undefined, false, 'nl-NL'), '');
+});
 
 test('detects a transition into charging', () => {
   assert.deepEqual(getChargingTransition(idle, charging), {

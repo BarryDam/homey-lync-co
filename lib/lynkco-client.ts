@@ -85,6 +85,64 @@ export class LynkCoApiError extends Error {
   }
 }
 
+type ApiErrorHeaders = Readonly<Record<string, string | string[] | undefined>>;
+
+const SAFE_DIAGNOSTIC_VALUE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
+
+function getSafeDiagnosticValue(value: unknown): string | undefined {
+  return typeof value === 'string' && SAFE_DIAGNOSTIC_VALUE.test(value) ? value : undefined;
+}
+
+function getErrorCode(value: unknown): string | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  for (const key of ['errorCode', 'error_code', 'code']) {
+    const code = getSafeDiagnosticValue(record[key]);
+    if (code) return code;
+  }
+  return undefined;
+}
+
+export function getSafeApiErrorDiagnostics(
+  responseBody: string,
+  headers: ApiErrorHeaders = {},
+): { errorCode?: string; requestId?: string } {
+  let parsedBody: unknown;
+  try {
+    parsedBody = JSON.parse(responseBody);
+  } catch {
+    parsedBody = undefined;
+  }
+
+  const bodyRecord =
+    parsedBody && typeof parsedBody === 'object' && !Array.isArray(parsedBody)
+      ? (parsedBody as Record<string, unknown>)
+      : undefined;
+  const nestedError = bodyRecord?.error;
+  const errorCode =
+    getErrorCode(parsedBody)
+    ?? getErrorCode(nestedError)
+    ?? getSafeDiagnosticValue(nestedError);
+  const headerRequestId = ['x-request-id', 'x-correlation-id', 'x-ms-request-id', 'request-id']
+    .map((name) => headers[name])
+    .map((value) => (Array.isArray(value) ? value[0] : value))
+    .map(getSafeDiagnosticValue)
+    .find((value) => value !== undefined);
+  const bodyRequestId = [
+    bodyRecord?.requestId,
+    bodyRecord?.request_id,
+    bodyRecord?.correlationId,
+    bodyRecord?.correlation_id,
+  ]
+    .map(getSafeDiagnosticValue)
+    .find((value) => value !== undefined);
+
+  return {
+    ...(errorCode ? { errorCode } : {}),
+    ...((headerRequestId ?? bodyRequestId) ? { requestId: headerRequestId ?? bodyRequestId } : {}),
+  };
+}
+
 function requestJson<T>(
   url: string,
   method = 'GET',
@@ -111,7 +169,13 @@ function requestJson<T>(
           const statusCode = response.statusCode ?? 0;
           const responseBody = Buffer.concat(chunks).toString('utf8');
           if (statusCode < 200 || statusCode >= 300) {
-            reject(new LynkCoApiError(`Lynk & Co request failed (HTTP ${statusCode}).`, statusCode));
+            const { errorCode, requestId } = getSafeApiErrorDiagnostics(responseBody, response.headers);
+            const diagnostics = [
+              errorCode ? `API code ${errorCode}` : undefined,
+              requestId ? `request ID ${requestId}` : undefined,
+            ].filter((detail): detail is string => detail !== undefined);
+            const suffix = diagnostics.length > 0 ? `; ${diagnostics.join(', ')}` : '';
+            reject(new LynkCoApiError(`Lynk & Co request failed (HTTP ${statusCode}${suffix}).`, statusCode));
             return;
           }
           if (responseBody.length === 0) {
@@ -201,7 +265,11 @@ export default class LynkCoClient {
     return createAuthorizationRequest();
   }
 
-  async connectAccount(redirectUri: string, codeVerifier: string): Promise<VehicleSummary[]> {
+  async connectAccount(
+    redirectUri: string,
+    codeVerifier: string,
+    expectedVin?: string,
+  ): Promise<VehicleSummary[]> {
     const code = getCodeFromRedirect(redirectUri);
     const tokens = await requestJson<TokenResponse>(
       TOKEN_URL,
@@ -244,6 +312,9 @@ export default class LynkCoClient {
     const vehicles = await this.fetchUserVehicles(auth);
     if (vehicles.length === 0) {
       throw new LynkCoApiError('No active vehicles were found for this Lynk & Co account.');
+    }
+    if (expectedVin && !vehicles.some(({ vin }) => vin === expectedVin)) {
+      throw new LynkCoApiError('This Lynk & Co account does not have access to the vehicle being repaired.');
     }
 
     this.saveAuth(auth);

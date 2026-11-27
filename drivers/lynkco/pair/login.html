@@ -1,4 +1,4 @@
-<p data-i18n="pair.instructions"></p>
+<p id="login-instructions" data-i18n="pair.instructions"></p>
 <p>
   <a id="login-link" class="homey-link" target="_blank" rel="noopener noreferrer" style="display: none;"></a>
 </p>
@@ -13,15 +13,19 @@
   const errorMessage = document.getElementById('pair-error');
   const connectButton = document.getElementById('connect');
 
-  Homey.emit('get_auth_url', (error, url) => {
+  Homey.emit('get_auth_url', (error, authorization) => {
     if (error) {
       errorMessage.textContent = String(error);
       errorMessage.style.display = 'block';
       return;
     }
-    link.href = url;
+    link.href = authorization.url;
     link.textContent = Homey.__('pair.open_login');
     link.style.display = 'inline-block';
+    if (authorization.isRepair) {
+      document.getElementById('login-instructions').textContent = Homey.__('pair.repair_instructions');
+      connectButton.textContent = Homey.__('pair.repair_connect');
+    }
   });
 
   connectButton.addEventListener('click', () => {
@@ -37,7 +41,11 @@
           errorMessage.style.display = 'block';
           return;
         }
-        Homey.nextView();
+        if (result.isRepair) {
+          Homey.done();
+        } else {
+          Homey.nextView();
+        }
       },
     );
   });

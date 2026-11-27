@@ -3,7 +3,7 @@ Lynk & Co for Homey
 Connect your Lynk & Co account to Homey and monitor your vehicle as a Homey device.
 
 FEATURES
-- View battery level, electric range, fuel level, odometer and cabin temperature.
+- View battery percentage with a charging label while charging, plus electric range, fuel level, odometer and cabin temperature.
 - Check the lock, doors, windows and other opening statuses.
 - View the vehicle's location, coordinates and approximate address.
 - Lock or unlock the vehicle, control pre-climate, flash the lights and sound the horn.
@@ -18,6 +18,9 @@ PRIVACY AND SECURITY
 The app does not collect or store your account password. It stores refresh tokens in Homey's
 app settings to keep the vehicle connected. Vehicle coordinates are sent to Lynk & Co's
 geospatial service to look up an address.
+Tokens are refreshed automatically while Lynk & Co accepts the refresh token. If the connection
+is revoked, use the device's Repair option and sign in again with the account linked to that
+vehicle.
 
 The connected-car API hosts currently present an unverifiable TLS certificate chain.
 Certificate verification is disabled only for five fixed vehicle API hosts; verification

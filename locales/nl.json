@@ -4,6 +4,8 @@
     "open_login": "Lynk & Co-aanmelding openen",
     "redirect_label": "msauth-link of autorisatiecode",
     "redirect_hint": "Plak de volledige msauth://-link of alleen de code na code=. Plak niet de oorspronkelijke https://login.lynkco.com/-link. Staat de msauth-link niet in de adresbalk? Open in Chrome/Edge op Mac de ontwikkelaarstools met Cmd+Option+I, kies Network, zet Preserve log aan en rond de laatste verificatiestap opnieuw af. Kopieer de URL van de msauth://-request.",
-    "connect": "Account koppelen"
+    "connect": "Account koppelen",
+    "repair_instructions": "Meld opnieuw aan met het Lynk & Co-account dat toegang heeft tot deze auto. Homey controleert daarna de verbinding.",
+    "repair_connect": "Account opnieuw koppelen"
   }
 }

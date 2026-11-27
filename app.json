@@ -1,6 +1,6 @@
 {
   "id": "nl.barrydam.lynkco",
-  "version": "0.1.10",
+  "version": "0.1.15",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -37,6 +37,8 @@
       "class": "car",
       "capabilities": [
         "measure_battery",
+        "lynkco_battery_level",
+        "lynkco_charging_status",
         "measure_temperature",
         "locked",
         "lynkco_odometer",
@@ -115,6 +117,11 @@
         {
           "id": "add_devices",
           "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login"
         }
       ]
     }
@@ -354,6 +361,35 @@
       "getable": true,
       "setable": false,
       "insights": true
+    },
+    "lynkco_battery_level": {
+      "type": "number",
+      "title": {
+        "en": "Battery percentage",
+        "nl": "Accupercentage"
+      },
+      "icon": "/assets/capabilities/battery-level.svg",
+      "units": {
+        "en": "%",
+        "nl": "%"
+      },
+      "min": 0,
+      "max": 100,
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "insights": true
+    },
+    "lynkco_charging_status": {
+      "type": "string",
+      "title": {
+        "en": "Battery status",
+        "nl": "Batterijstatus"
+      },
+      "icon": "/assets/capabilities/battery-level.svg",
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false
     },
     "lynkco_fuel_level": {
       "type": "number",

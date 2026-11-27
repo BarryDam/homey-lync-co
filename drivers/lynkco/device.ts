@@ -1,13 +1,20 @@
 import Homey from 'homey';
 import LynkCoApp = require('../../app');
 import { VehicleData } from '../../lib/lynkco-client';
-import { getChargingTransition } from '../../lib/charging-state';
+import {
+  getBatteryIndicatorUnits,
+  getBatteryStatusText,
+  getChargingStatus,
+  getChargingTransition,
+} from '../../lib/charging-state';
 import { getOpeningsStatus, type OpeningsStatus } from '../../lib/openings-state';
 
 type JsonRecord = Record<string, unknown>;
 
 const CHARGING_STATE_STORE_KEY = 'lynkco_charger_state';
 const NEW_DEVICE_CAPABILITIES = [
+  'lynkco_battery_level',
+  'lynkco_charging_status',
   'lynkco_openings_status',
   'lynkco_location_available',
   'lynkco_vehicle_address',
@@ -59,6 +66,7 @@ class LynkCoDevice extends Homey.Device {
   private lastVehicleUpdateAt?: number;
   private openingsStatus?: OpeningsStatus;
   private lastAddressLookupKey?: string;
+  private lastBatteryIndicatorChargingState?: boolean;
 
   async onInit() {
     for (const capability of NEW_DEVICE_CAPABILITIES) {
@@ -170,6 +178,7 @@ class LynkCoDevice extends Homey.Device {
     const batteryLevel = numericValue(getPath(record, 'electricStatus.chargeLevel'));
     const readings: Array<[string, number | boolean | undefined]> = [
       ['measure_battery', batteryLevel],
+      ['lynkco_battery_level', batteryLevel],
       ['measure_temperature', numericValue(getPath(record, 'climate.interiorTemp.temp'))],
       ['lynkco_odometer', numericValue(getPath(record, 'odometer.odometerKm'))],
       ['lynkco_electric_range', numericValue(getPath(record, 'electricStatus.distanceToEmptyOnBatteryOnly'))],
@@ -238,6 +247,26 @@ class LynkCoDevice extends Homey.Device {
   }
 
   private async updateChargingState(state: unknown, batteryLevel?: number): Promise<void> {
+    const chargingStatus = getChargingStatus(state);
+    const isCharging = chargingStatus === 'charging';
+    if (this.lastBatteryIndicatorChargingState !== isCharging) {
+      try {
+        await this.setCapabilityOptions('measure_battery', {
+          units: getBatteryIndicatorUnits(isCharging),
+        });
+        this.lastBatteryIndicatorChargingState = isCharging;
+      } catch (error) {
+        this.error('Failed to update battery indicator charging label:', error);
+      }
+    }
+
+    const statusText = getBatteryStatusText(
+      batteryLevel,
+      isCharging,
+      this.homey.i18n.getLanguage(),
+    );
+    await this.setCapabilityValue('lynkco_charging_status', statusText);
+
     const transition = getChargingTransition(
       this.getStoreValue(CHARGING_STATE_STORE_KEY),
       state,

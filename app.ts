@@ -74,8 +74,8 @@ class LynkCoApp extends Homey.App {
     );
   }
 
-  async connectAccount(redirectUri: string, codeVerifier: string) {
-    return this.client.connectAccount(redirectUri, codeVerifier);
+  async connectAccount(redirectUri: string, codeVerifier: string, expectedVin?: string) {
+    return this.client.connectAccount(redirectUri, codeVerifier, expectedVin);
   }
 
   async getVehicleData(vin: string): Promise<VehicleData> {

@@ -4,6 +4,8 @@
     "open_login": "Open Lynk & Co login",
     "redirect_label": "msauth link or authorization code",
     "redirect_hint": "Paste the full msauth:// link or only the code after code=. Do not paste the original https://login.lynkco.com/ link. If the msauth link is not visible in the address bar, open browser developer tools (Chrome/Edge on Mac: Cmd+Option+I), select Network, enable Preserve log, and complete the final verification step again. Copy the URL of the msauth:// request.",
-    "connect": "Connect account"
+    "connect": "Connect account",
+    "repair_instructions": "Sign in again with the Lynk & Co account that has access to this vehicle. Homey will then check the connection.",
+    "repair_connect": "Reconnect account"
   }
 }

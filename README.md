@@ -1,9 +1,10 @@
 # Lynk & Co for Homey
 
 This Homey SDK 3 app connects a Lynk & Co account and adds each active vehicle as a device.
-It exposes battery charge, electric range, fuel level, odometer, cabin temperature, pre-climate
-status, door lock state, opening status, and vehicle location. Homey can lock/unlock the vehicle,
-start or stop pre-climate, and use the horn and lights.
+It exposes battery charge and percentage, current charging status, electric range, fuel level,
+odometer, cabin temperature, pre-climate status, door lock state, opening status, and vehicle
+location. Homey can lock/unlock the vehicle, start or stop pre-climate, and use the horn and lights.
+The battery indicator shows “Aan het opladen” next to the percentage only while the vehicle is charging.
 
 ## Charging Flow cards
 
@@ -44,6 +45,9 @@ the final verification step again. Copy the URL of the `msauth://` request. Do n
 URL or authorization code; it is temporary and sensitive. The app exchanges the one-time
 authorization code and stores refresh tokens in Homey's app settings. It does not collect or
 store the account password.
+Tokens are refreshed automatically while Lynk & Co accepts the refresh token. If the connection
+is revoked, use the device's **Repair** option and sign in again with the account linked to that
+vehicle.
 
 The connected-car API hosts currently present an unverifiable TLS certificate chain. To allow
 pairing, vehicle requests and address lookup, certificate verification is temporarily disabled

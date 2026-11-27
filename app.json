@@ -18,10 +18,27 @@
   "category": [
     "tools"
   ],
+  "tags": {
+    "en": ["Lynk & Co", "car", "charging", "preheating"],
+    "nl": ["Lynk & Co", "auto", "opladen", "voorverwarming"]
+  },
   "brandColor": "#182838",
   "author": {
     "name": "Barry Dam"
   },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Barry Dam"
+      }
+    ]
+  },
+  "bugs": {
+    "url": "https://github.com/BarryDam/homey-lync-co/issues"
+  },
+  "homepage": "https://github.com/BarryDam/homey-lync-co#readme",
+  "support": "https://github.com/BarryDam/homey-lync-co/issues",
+  "source": "https://github.com/BarryDam/homey-lync-co",
   "images": {
     "small": "/assets/images/small.png",
     "large": "/assets/images/large.png"

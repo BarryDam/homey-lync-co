@@ -77,6 +77,8 @@ interface DeviceLoginResponse {
 
 type HonkFlashCommand = 'START' | 'STOP';
 type HonkFlashControl = 'FLASH' | 'HONK' | 'HONK_FLASH';
+type VehicleCommand = 'doorlock' | 'doorunlock' | 'climate' | 'honkflash';
+type RequestOperation = 'request' | 'driver lookup' | 'remote command';
 
 export class LynkCoApiError extends Error {
   constructor(message: string, readonly statusCode?: number) {
@@ -148,6 +150,7 @@ function requestJson<T>(
   method = 'GET',
   headers: Record<string, string> = {},
   body?: string,
+  operation: RequestOperation = 'request',
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const outgoing = request(
@@ -175,7 +178,7 @@ function requestJson<T>(
               requestId ? `request ID ${requestId}` : undefined,
             ].filter((detail): detail is string => detail !== undefined);
             const suffix = diagnostics.length > 0 ? `; ${diagnostics.join(', ')}` : '';
-            reject(new LynkCoApiError(`Lynk & Co request failed (HTTP ${statusCode}${suffix}).`, statusCode));
+            reject(new LynkCoApiError(`Lynk & Co ${operation} failed (HTTP ${statusCode}${suffix}).`, statusCode));
             return;
           }
           if (responseBody.length === 0) {
@@ -338,8 +341,6 @@ export default class LynkCoClient {
   }
 
   async setLocked(vin: string, locked: boolean): Promise<void> {
-    const userId = await this.getVehicleUserId(vin);
-    const endpoint = `${VEHICLE_CONTROL_URL}${encodeURIComponent(vin)}/remotecontrol/${locked ? 'doorlock' : 'doorunlock'}`;
     const body = locked
       ? {
           doorItems: ['ALL_DOORS'],
@@ -351,7 +352,7 @@ export default class LynkCoClient {
           durationInSeconds: 15,
           timeStart: 0,
         };
-    await this.authorizedRequest<void>(endpoint, 'POST', body, userId);
+    await this.sendVehicleCommand(vin, locked ? 'doorlock' : 'doorunlock', body);
   }
 
   async setClimate(vin: string, active: boolean): Promise<void> {
@@ -376,12 +377,7 @@ export default class LynkCoClient {
           ventilationItems: ['ALL'],
           scheduledTime: 10,
         };
-    await this.authorizedRequest<void>(
-      `${VEHICLE_CONTROL_URL}${encodeURIComponent(vin)}/remotecontrol/climate`,
-      'POST',
-      body,
-      await this.getVehicleUserId(vin),
-    );
+    await this.sendVehicleCommand(vin, 'climate', body);
   }
 
   async startFlashLights(vin: string): Promise<void> {
@@ -409,12 +405,20 @@ export default class LynkCoClient {
     command: HonkFlashCommand,
     control: HonkFlashControl,
   ): Promise<void> {
+    await this.sendVehicleCommand(vin, 'honkflash', { command, control });
+  }
+
+  private async sendVehicleCommand(
+    vin: string,
+    command: VehicleCommand,
+    body: Record<string, unknown>,
+  ): Promise<void> {
     const userId = await this.getVehicleUserId(vin);
     await this.authorizedRequest<void>(
-      `${VEHICLE_CONTROL_URL}${encodeURIComponent(vin)}/remotecontrol/honkflash`,
+      `${VEHICLE_CONTROL_URL}${encodeURIComponent(vin)}/remotecontrol/${command}`,
       'POST',
-      { command, control },
-      userId,
+      body,
+      { userId, operation: 'remote command' },
     );
   }
 
@@ -422,7 +426,7 @@ export default class LynkCoClient {
     url: string,
     method = 'GET',
     body?: Record<string, unknown>,
-    userId?: string,
+    { userId, operation }: { userId?: string; operation?: RequestOperation } = {},
   ): Promise<T> {
     const send = async (auth: AuthState) =>
       requestJson<T>(
@@ -434,6 +438,7 @@ export default class LynkCoClient {
           ...(body ? { 'content-type': 'application/json' } : {}),
         },
         body ? JSON.stringify(body) : undefined,
+        operation,
       );
 
     const auth = await this.getAuth();
@@ -533,6 +538,9 @@ export default class LynkCoClient {
   private async getVehicleUserId(vin: string): Promise<string> {
     const response = await this.authorizedRequest<DriverResponse>(
       `${DELEGATED_DRIVER_URL}${encodeURIComponent(vin)}/drivers`,
+      'GET',
+      undefined,
+      { operation: 'driver lookup' },
     );
     const userId = response.drivers?.find((driver) => typeof driver.userId === 'string')?.userId;
     if (!userId) {

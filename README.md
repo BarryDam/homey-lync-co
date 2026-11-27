@@ -6,6 +6,8 @@ odometer, cabin temperature, pre-climate status, door lock state, opening status
 location. Homey can lock/unlock the vehicle, start or stop pre-climate, and use the horn and lights.
 The battery indicator shows “Aan het opladen” next to the percentage only while the vehicle is charging.
 
+For support or to report a bug, use the [GitHub issue tracker](https://github.com/BarryDam/homey-lync-co/issues).
+
 ## Charging Flow cards
 
 - **De auto begint met laden** fires when the reported charger state changes to charging.
@@ -25,6 +27,11 @@ To stop pre-climate early, use the existing **Voorverwarming stoppen** Flow acti
 The device maintenance actions and Flow actions can start/stop flashing lights or the horn, and
 can start the combined horn-and-flash command. The device status reports which openings are open.
 Unknown values are shown separately and are never treated as closed.
+
+If Lynk & Co returns HTTP 403, **driver lookup failed** means it refused the driver list and
+no command was sent. **Remote command failed** means the lookup succeeded but Lynk & Co
+refused the command. Include the request ID if shown when reporting an issue, but never share
+tokens or login codes.
 
 The **Deuren en ramen zijn niet allemaal gesloten** Flow condition returns true when an opening
 is reported open or its status is unknown. The **Toon niet-gesloten onderdelen** Advanced Flow
@@ -65,6 +72,10 @@ restore certificate verification once Lynk & Co provides a valid certificate cha
 npm install
 npm run build
 ```
+
+Keep the [app icon](assets/icon.svg) and [driver icon](drivers/lynkco/assets/icon.svg)
+transparent around the logo. Homey uses SVG icons as masks, so an opaque background appears
+as a solid square on Flow cards.
 
 The app checks vehicle data every five minutes so charging-state Flow triggers can respond
 promptly. This increases API requests compared to the source integration's two-hour interval.
